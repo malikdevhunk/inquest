@@ -51,6 +51,8 @@ The `.kiro/` directory at the root holds the project's steering, spec, and hooks
 - `.kiro/specs/inquest-protocol/` — requirements, design, and tasks for the inquest protocol.
 - `.kiro/hooks/` — re-run the tests when source or a fixture is saved, and re-open a case when its fixture changes.
 
+The first prototype was written as a plain local project, and the `.kiro` tree was laid out so it could be opened in Kiro and continued there. Continuing the build in Kiro is task 7 in `.kiro/specs/inquest-protocol/tasks.md`.
+
 ## Screenshots plan (take these from the live URL)
 
 Shoot the desktop chamber at 1440×900, and one phone-width crop. No wallet popups, no email, no phone number, no third-party logos. Attribution is Saddam Malik only.
