@@ -37,3 +37,14 @@ As someone who must explain the incident, I can print a one-page verdict with a 
 
 - THE SYSTEM SHALL render a letter that names the case, the finding (clean or failed), each charge result, and a SHA-256 content hash.
 - THE same record SHALL produce the same hash.
+
+## Story 5
+
+As someone who must share the verdict, I can download the sealed letter as a plain-text file so that I can archive or publish the same text that was hashed.
+
+### Acceptance
+
+- THE SYSTEM SHALL provide a suggested filename of the form `inquest-<case-id>-<first eight characters of the seal>.txt`.
+- THE file body SHALL be the exact letter text that was hashed.
+- THE chamber SHALL offer a Download letter control beside Copy letter.
+- THE SYSTEM SHALL NOT change the seal algorithm or the letter text when adding this export.

@@ -25,3 +25,5 @@ The evaluator binds `label_before` and `label_after` for each storage row, plus 
 ## UI
 
 One chamber page. Pick a case, read the witnesses, read the charge sheet, show the sealed letter. Works with the local server, no login.
+
+The chamber also offers Download letter, beside Copy letter. A helper in `src/` builds a filename `inquest-<case-id>-<first eight characters of the seal>.txt` and returns the exact letter body that was hashed. The seal algorithm and the letter text stay unchanged.
