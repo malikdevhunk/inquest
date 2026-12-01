@@ -8,8 +8,9 @@ const docs = join(root, "docs");
 
 await mkdir(join(docs, "lib"), { recursive: true });
 await mkdir(join(docs, "fixtures"), { recursive: true });
+await cp(join(root, "public", "fonts"), join(docs, "fonts"), { recursive: true });
 
-for (const name of ["index.html", "styles.css", "app.js"]) {
+for (const name of ["index.html", "styles.css", "app.js", "favicon.svg"]) {
   await cp(join(root, "public", name), join(docs, name));
 }
 

@@ -2,28 +2,50 @@ import { parseCase } from "./lib/trace-browser.mjs";
 import { sit } from "./lib/inquest.mjs";
 import { renderVerdict } from "./lib/verdict.mjs";
 
-const casesEl = document.getElementById("cases");
-const witnessesEl = document.getElementById("witnesses");
-const chargesEl = document.getElementById("charges");
-const verdictEl = document.getElementById("verdict");
-const sealEl = document.getElementById("seal");
-const findingEl = document.getElementById("finding");
-const metaEl = document.getElementById("meta");
-const copyBtn = document.getElementById("copy-letter");
-const witnessCount = document.getElementById("witness-count");
-const chargeCount = document.getElementById("charge-count");
+const $ = (id) => document.getElementById(id);
+const casesEl = $("cases");
+const witnessesEl = $("witnesses");
+const chargesEl = $("charges");
+const verdictEl = $("verdict");
+const sealEl = $("seal");
+const findingEl = $("finding");
+const stampEl = $("stamp");
+const summaryEl = $("summary");
+const summaryTitle = $("summary-title");
+const metaEl = $("meta");
+const copyBtn = $("copy-letter");
+const witnessCount = $("witness-count");
+const chargeCount = $("charge-count");
+const heroSeal = $("hero-seal");
 
+const MISSING = "not in the record";
 let cases = [];
 let lastLetter = "";
+let openId = null;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// Long hex values are shortened for reading; the full value stays in the title.
+function shorten(value) {
+  return /^0x[0-9a-fA-F]{24,}$/.test(value) ? `${value.slice(0, 8)}…${value.slice(-6)}` : value;
+}
+
+function valueCell(value) {
+  const raw = typeof value === "object" && value !== null ? JSON.stringify(value) : String(value);
+  const dd = el("dd", raw === MISSING ? "missing" : "", shorten(raw));
+  if (dd.textContent !== raw) dd.title = raw;
+  return dd;
+}
 
 function fieldBlock(testimony) {
-  const dl = document.createElement("dl");
+  const dl = el("dl", "fields");
   for (const [key, value] of Object.entries(testimony)) {
-    const dt = document.createElement("dt");
-    dt.textContent = key;
-    const dd = document.createElement("dd");
-    dd.textContent = typeof value === "object" ? JSON.stringify(value) : String(value);
-    dl.append(dt, dd);
+    dl.append(el("dt", "", key), valueCell(value));
   }
   return dl;
 }
@@ -72,18 +94,26 @@ function paintMeta(record) {
   const rows = [
     ["Network", record.network],
     ["Status", record.status],
-    ["Transaction", record.txHash ?? "not in the record"],
+    ["Transaction", record.txHash ?? MISSING],
   ];
   for (const [key, value] of rows) {
-    const dt = document.createElement("dt");
-    dt.textContent = key;
-    const dd = document.createElement("dd");
-    dd.textContent = value;
-    metaEl.append(dt, dd);
+    const row = el("div");
+    row.append(el("dt", "", key), valueCell(value));
+    metaEl.append(row);
   }
 }
 
+function clearSitting(message) {
+  verdictEl.textContent = message;
+  for (const node of [sealEl, findingEl, stampEl, copyBtn, metaEl, summaryEl]) node.hidden = true;
+  witnessesEl.replaceChildren();
+  chargesEl.replaceChildren();
+  witnessCount.textContent = "";
+  chargeCount.textContent = "";
+}
+
 async function openCase(id) {
+  openId = id;
   for (const button of casesEl.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", button.dataset.id === id ? "true" : "false");
   }
@@ -91,58 +121,71 @@ async function openCase(id) {
   try {
     data = await loadSitting(id);
   } catch (err) {
-    verdictEl.textContent = err instanceof Error ? err.message : "unknown case";
-    sealEl.hidden = true;
-    findingEl.hidden = true;
-    copyBtn.hidden = true;
-    metaEl.hidden = true;
-    witnessesEl.replaceChildren();
-    chargesEl.replaceChildren();
+    clearSitting(err instanceof Error ? err.message : "unknown case");
     return;
   }
+  if (openId !== id) return;
+  const clean = data.verdict.finding === "clean";
+  const failed = data.charges.filter((c) => !c.held).length;
+
+  summaryEl.hidden = false;
+  summaryTitle.textContent = data.record.title;
   paintMeta(data.record);
+  findingEl.hidden = false;
+  findingEl.className = `finding ${clean ? "is-clean" : "is-failed"}`;
+  findingEl.textContent = clean ? "✓ Finding: clean" : "✗ Finding: failed";
+
   witnessesEl.replaceChildren();
   for (const witness of data.witnesses) {
-    const art = document.createElement("article");
-    art.className = "item";
-    const h = document.createElement("h3");
-    h.textContent = `${witness.kind}: ${witness.name}`;
-    art.append(h, fieldBlock(witness.testimony));
+    const art = el("article", "item");
+    const head = el("div", "item-head");
+    head.append(el("span", `kind kind-${witness.kind}`, witness.kind), el("h4", "item-name", witness.name));
+    art.append(head, fieldBlock(witness.testimony));
     witnessesEl.append(art);
   }
-  witnessCount.textContent = `(${data.witnesses.length})`;
+  witnessCount.textContent = `${data.witnesses.length} seated`;
+
   chargesEl.replaceChildren();
-  const failed = data.charges.filter((c) => !c.held).length;
   for (const charge of data.charges) {
-    const art = document.createElement("article");
-    art.className = `item ${charge.held ? "held" : "failed"}`;
-    const h = document.createElement("h3");
-    h.textContent = `${charge.held ? "Held" : "Failed"} — ${charge.name}`;
-    const p = document.createElement("p");
-    p.textContent = `${charge.expr} · ${charge.detail}`;
-    art.append(h, p);
+    const art = el("article", `item ${charge.held ? "held" : "failed"}`);
+    const head = el("div", "charge-head");
+    head.append(
+      el("span", `verdict-chip ${charge.held ? "held" : "failed"}`, charge.held ? "✓ Held" : "✗ Failed"),
+      el("span", "charge-id", charge.id),
+    );
+    const code = el("code", "code");
+    code.append(document.createTextNode(`${charge.expr}  →  `), el("b", "", charge.detail));
+    art.append(head, el("h4", "charge-name", charge.name), code);
     chargesEl.append(art);
   }
-  chargeCount.textContent = `(${data.charges.length - failed} held, ${failed} failed)`;
+  chargeCount.textContent = `${data.charges.length - failed} held · ${failed} failed`;
+
   lastLetter = data.verdict.letter;
   verdictEl.textContent = data.verdict.letter;
-  findingEl.hidden = false;
-  findingEl.className = `finding ${data.verdict.finding === "clean" ? "is-clean" : "is-failed"}`;
-  findingEl.textContent = data.verdict.finding === "clean" ? "Finding: clean" : "Finding: failed";
+  stampEl.hidden = false;
+  stampEl.className = `stamp ${clean ? "is-clean" : "is-failed"}`;
+  stampEl.textContent = clean ? "Clean" : "Failed";
+
   sealEl.hidden = false;
-  sealEl.innerHTML = `Seal<br>${data.verdict.seal.slice(0, 8)}`;
-  sealEl.title = data.verdict.seal;
+  sealEl.replaceChildren(el("small", "", "Seal"), el("span", "", data.verdict.seal.slice(0, 8)));
+  sealEl.title = `SHA-256 ${data.verdict.seal}`;
+  sealEl.setAttribute("aria-label", `Seal ${data.verdict.seal}`);
+  sealEl.classList.remove("stamped");
+  void sealEl.offsetWidth;
+  sealEl.classList.add("stamped");
+  heroSeal.textContent = data.verdict.seal.slice(0, 8);
   copyBtn.hidden = false;
+  copyBtn.textContent = "Copy letter";
 }
 
 copyBtn.addEventListener("click", async () => {
   if (!lastLetter) return;
   try {
     await navigator.clipboard.writeText(lastLetter);
-    copyBtn.textContent = "Copied";
+    copyBtn.textContent = "Copied ✓";
     window.setTimeout(() => {
       copyBtn.textContent = "Copy letter";
-    }, 1200);
+    }, 1400);
   } catch {
     copyBtn.textContent = "Copy failed";
   }
@@ -151,22 +194,25 @@ copyBtn.addEventListener("click", async () => {
 function renderDocket() {
   casesEl.replaceChildren();
   for (const item of cases) {
-    const button = document.createElement("button");
+    const button = el("button", "case");
     button.type = "button";
     button.dataset.id = item.id;
-    button.innerHTML = "";
-    const title = document.createElement("span");
-    title.textContent = item.title;
-    const sub = document.createElement("small");
-    sub.textContent = item.status;
-    button.append(title, sub);
+    button.setAttribute("aria-pressed", "false");
+    const [name, ...rest] = String(item.title).split(", ");
+    const row = el("span", "case-row");
+    row.append(el("span", "", rest.join(", ") || item.id), el("span", `pill pill-${item.status === "reverted" ? "reverted" : "ok"}`, item.status));
+    button.append(el("span", "case-title", name), row);
     button.addEventListener("click", () => openCase(item.id));
     casesEl.append(button);
   }
 }
 
-loadCases().then(() => {
-  renderDocket();
-  const preferred = cases.find((c) => c.id === "failed-swap") ?? cases[0];
-  if (preferred) openCase(preferred.id);
-});
+loadCases()
+  .then(() => {
+    renderDocket();
+    const preferred = cases.find((c) => c.id === "failed-swap") ?? cases[0];
+    if (preferred) openCase(preferred.id);
+  })
+  .catch(() => {
+    casesEl.replaceChildren(el("p", "docket-error", "The docket could not be loaded. Refresh the page to try again."));
+  });

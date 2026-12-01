@@ -4,45 +4,136 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Inquest — the record, and nothing else</title>
-  <meta name="description" content="A coroner's inquest for a dead or suspicious smart-contract transaction. Designed, built and developed by Saddam Malik, India." />
+  <meta name="description" content="A coroner's inquest for a dead or suspicious smart-contract transaction. Witnesses speak only to the recorded trace, charges are checked with exact integers, and the verdict is sealed with SHA-256." />
+  <meta name="theme-color" content="#121019" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:title" content="Inquest — the record, and nothing else" />
+  <meta property="og:description" content="A coroner's inquest for a dead or suspicious smart-contract transaction, sealed with SHA-256." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://malikdevhunk.github.io/inquest/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="./fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./fonts/hanken.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <a class="skip" href="#docket">Skip to the docket</a>
-  <header class="mast">
-    <p class="eyebrow">Inquest</p>
-    <h1>The record, and nothing else.</h1>
-    <p class="lede">A coroner's sitting for a dead or suspicious smart-contract transaction. Witnesses speak only to what is in the trace. The verdict is sealed with a hash.</p>
+  <a class="skip" href="#chamber">Skip to the chamber</a>
+  <div class="fog" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Inquest, back to top">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M24 20h16M32 20v24M24 44h16"/></svg>
+      <span>Inquest</span>
+    </a>
+    <nav aria-label="Primary">
+      <a class="nav-link hide-sm" href="#how">How it works</a>
+      <a class="nav-link hide-sm" href="#chamber">Chamber</a>
+      <a class="nav-cta" href="https://github.com/malikdevhunk/inquest" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        <span>Source</span>
+      </a>
+    </nav>
   </header>
-  <main>
-    <section class="docket" id="docket" aria-label="Case docket">
-      <h2>Docket</h2>
-      <p class="hint">Three official cases. Open one to seat the witnesses and read the charges.</p>
-      <div id="cases" class="cases"></div>
-      <dl id="meta" class="meta" hidden></dl>
-    </section>
-    <section class="panel" aria-label="Witnesses">
-      <h2>Witnesses <span id="witness-count" class="count"></span></h2>
-      <div id="witnesses" class="list"></div>
-    </section>
-    <section class="panel" aria-label="Charge sheet">
-      <h2>Charge sheet <span id="charge-count" class="count"></span></h2>
-      <div id="charges" class="list"></div>
-    </section>
-    <section class="letter" id="letter" aria-label="Verdict">
-      <div class="letter-head">
-        <h2>Verdict</h2>
-        <p id="finding" class="finding" hidden></p>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker"><span class="dot" aria-hidden="true"></span> Smart-contract forensics</p>
+        <h1 id="hero-title">The record, <em>and nothing else.</em></h1>
+        <p class="lede">A coroner's sitting for a dead or suspicious smart-contract transaction. Witnesses speak only to what is in the trace. Charges are checked with exact integers. The verdict is sealed with a hash.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#chamber">Open the chamber</a>
+          <a class="btn btn-ghost" href="#how">How a sitting works</a>
+        </div>
       </div>
-      <pre id="verdict">Open a case from the docket.</pre>
-      <div class="letter-foot">
-        <p id="seal" class="seal" hidden></p>
-        <button type="button" id="copy-letter" class="ghost" hidden>Copy letter</button>
+      <div class="hero-seal" aria-hidden="true">
+        <svg viewBox="0 0 320 320" class="seal-ring">
+          <defs><path id="ring" d="M160 160 m-118 0 a118 118 0 1 1 236 0 a118 118 0 1 1 -236 0" /></defs>
+          <text><textPath href="#ring" textLength="738" lengthAdjust="spacing">THE RECORD · AND NOTHING ELSE · SEALED WITH SHA-256 ·</textPath></text>
+        </svg>
+        <div class="seal-wax">
+          <span class="seal-label">Seal</span>
+          <span id="hero-seal" class="seal-hash">sha-256</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title">How a sitting works</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-n">1</span>
+          <h3>Seat the witnesses</h3>
+          <p>Every call, event and storage change in the recorded trace becomes a witness. A missing field answers “not in the record.”</p>
+        </li>
+        <li>
+          <span class="step-n">2</span>
+          <h3>Read the charges</h3>
+          <p>Invariants are written in a tiny language and checked with exact integers. Each charge either holds or fails.</p>
+        </li>
+        <li>
+          <span class="step-n">3</span>
+          <h3>Seal the verdict</h3>
+          <p>A one-page letter is sealed with SHA-256. The same record always gives the same seal.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="chamber" id="chamber" aria-labelledby="chamber-title">
+      <div class="chamber-head">
+        <h2 id="chamber-title" class="section-title">The chamber</h2>
+        <p class="hint">Three recorded cases. Open one to seat the witnesses and read the charges.</p>
+      </div>
+
+      <div id="cases" class="docket" role="group" aria-label="Case docket">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+
+      <div id="summary" class="summary" aria-live="polite" hidden>
+        <div class="summary-main">
+          <p id="finding" class="finding" hidden></p>
+          <p id="summary-title" class="summary-title"></p>
+        </div>
+        <dl id="meta" class="meta" hidden></dl>
+      </div>
+
+      <div class="court">
+        <div class="court-left">
+          <section class="panel" aria-labelledby="witness-title">
+            <h3 id="witness-title" class="panel-title">Witnesses <span id="witness-count" class="count"></span></h3>
+            <div id="witnesses" class="list witness-grid"></div>
+          </section>
+          <section class="panel" aria-labelledby="charge-title">
+            <h3 id="charge-title" class="panel-title">Charge sheet <span id="charge-count" class="count"></span></h3>
+            <div id="charges" class="list"></div>
+          </section>
+        </div>
+        <section class="letter" id="letter" aria-labelledby="verdict-title">
+          <div class="letter-head">
+            <h3 id="verdict-title">Verdict</h3>
+            <p id="stamp" class="stamp" hidden></p>
+          </div>
+          <pre id="verdict">Open a case from the docket.</pre>
+          <div class="letter-foot">
+            <p id="seal" class="seal" hidden></p>
+            <button type="button" id="copy-letter" class="btn btn-ink" hidden>Copy letter</button>
+          </div>
+        </section>
       </div>
     </section>
   </main>
-  <footer>
-    <p>Designed, built and developed by Saddam Malik, India. Missing facts are marked “not in the record.” <a href="https://saddammalik.com">saddammalik.com</a></p>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <p class="foot-brand">Designed, developed and built by <strong>Saddam Malik</strong> · India</p>
+      <p class="foot-note">Missing facts are marked “not in the record.” Cases are local fixtures, not live chain data.</p>
+      <ul class="foot-links">
+        <li><a href="https://github.com/malikdevhunk/inquest" rel="noopener">Source on GitHub</a></li>
+        <li><a href="https://github.com/malikdevhunk" rel="noopener">github.com/malikdevhunk</a></li>
+        <li><a href="https://saddammalik.com" rel="noopener">saddammalik.com</a></li>
+        <li><span>MIT license</span></li>
+      </ul>
+    </div>
   </footer>
   <script src="./app.js" type="module"></script>
 </body>
