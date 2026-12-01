@@ -101,24 +101,26 @@
         <div class="court-left">
           <section class="panel" aria-labelledby="witness-title">
             <h3 id="witness-title" class="panel-title">Witnesses <span id="witness-count" class="count"></span></h3>
-            <div id="witnesses" class="list witness-grid"></div>
+            <div id="witnesses" class="list"></div>
           </section>
-          <section class="panel" aria-labelledby="charge-title">
+        </div>
+        <div class="court-right">
+          <section class="panel charges-panel" aria-labelledby="charge-title">
             <h3 id="charge-title" class="panel-title">Charge sheet <span id="charge-count" class="count"></span></h3>
             <div id="charges" class="list"></div>
           </section>
+          <section class="letter" id="letter" aria-labelledby="verdict-title">
+            <div class="letter-head">
+              <h3 id="verdict-title">Verdict</h3>
+              <p id="stamp" class="stamp" hidden></p>
+            </div>
+            <pre id="verdict">Open a case from the docket.</pre>
+            <div class="letter-foot">
+              <p id="seal" class="seal" hidden></p>
+              <button type="button" id="copy-letter" class="btn btn-ink" hidden>Copy letter</button>
+            </div>
+          </section>
         </div>
-        <section class="letter" id="letter" aria-labelledby="verdict-title">
-          <div class="letter-head">
-            <h3 id="verdict-title">Verdict</h3>
-            <p id="stamp" class="stamp" hidden></p>
-          </div>
-          <pre id="verdict">Open a case from the docket.</pre>
-          <div class="letter-foot">
-            <p id="seal" class="seal" hidden></p>
-            <button type="button" id="copy-letter" class="btn btn-ink" hidden>Copy letter</button>
-          </div>
-        </section>
       </div>
     </section>
   </main>
